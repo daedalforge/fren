@@ -1,0 +1,13 @@
+[package]
+name = "fren"
+version = "0.1.0"
+edition = "2021"
+description = "Instant French↔English translator for Linux: local PLaMo 3 model, offline WordNet definitions, Piper text-to-speech, one hotkey."
+
+[dependencies]
+gtk = "0.18"
+serde_json = "1"
+ureq = "2"
+
+[profile.release]
+opt-level = 2

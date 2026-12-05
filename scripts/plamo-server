@@ -1,0 +1,46 @@
+#!/bin/sh
+# Serveur PLaMo 3 Translate local (llama.cpp), port 18130.
+# Usage : plamo-server start|stop|status
+set -u
+BASE="$HOME/.local/share/plamo-translate"
+BIN="$HOME/.local/opt/plamo/llama/llama-server"
+MODEL="$BASE/models/plamo-3-translate-0.8b-Q4_K_M.gguf"
+TEMPLATE="$BASE/models/chat_template.jinja"
+PORT=18130
+PIDFILE="$BASE/server.pid"
+LOG="$BASE/server.log"
+
+health() {
+    curl -s --max-time 2 "http://127.0.0.1:$PORT/health" 2>/dev/null | grep -q '"status":"ok"'
+}
+
+running() {
+    [ -f "$PIDFILE" ] || return 1
+    pid=$(cat "$PIDFILE" 2>/dev/null) || return 1
+    [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null
+}
+
+case "${1:-}" in
+    start)
+        running && exit 0
+        health && exit 0
+        [ -x "$BIN" ] || { echo "llama-server introuvable: $BIN" >&2; exit 1; }
+        [ -f "$MODEL" ] || { echo "modèle introuvable: $MODEL" >&2; exit 1; }
+        mkdir -p "$BASE"
+        nohup "$BIN" -m "$MODEL" -c 4096 --host 127.0.0.1 --port "$PORT" \
+            --alias plamo-3-translate --chat-template-file "$TEMPLATE" \
+            --no-prefill-assistant -ngl 0 --jinja >>"$LOG" 2>&1 &
+        echo $! > "$PIDFILE"
+        ;;
+    stop)
+        if running; then kill "$(cat "$PIDFILE")" 2>/dev/null || true; fi
+        rm -f "$PIDFILE"
+        ;;
+    status)
+        if health; then echo "actif"; else echo "arrêté"; exit 1; fi
+        ;;
+    *)
+        echo "usage: plamo-server start|stop|status" >&2
+        exit 2
+        ;;
+esac
