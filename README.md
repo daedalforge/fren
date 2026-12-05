@@ -11,6 +11,13 @@ through [llama.cpp](https://github.com/ggml-org/llama.cpp).
   neural TTS (offline).
 - **No cloud** — text, audio and definitions stay on the device.
 
+## Screenshot
+
+![fren translating a single word with its English definition](docs/screenshot.png)
+
+*Selecting a single word shows its translation, its English WordNet definition
+and the three actions (listen, copy, close).*
+
 ## How it works
 
 1. A KDE global shortcut (`Shift+Ctrl+C`) launches the `fren` binary.
